@@ -1,0 +1,5 @@
+{
+  "imageName": "ghcr.io/n64brew/realitydevkit:latest",
+  "vendorDirectory": "rdk",
+  "vendorStrategy": "submodule"
+}

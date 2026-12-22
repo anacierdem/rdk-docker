@@ -35,18 +35,18 @@ const printUsage = async (info) => {
     },
     {
       name: 'directory',
-      description: `Directory where libdragon files are expected. It must be inside the libdragon project as it will be mounted on the docker container. The cli will create and manage it when using a non-manual strategy. Defaults to \`./libdragon\` if not provided.\n`,
+      description: `Directory where RDK files are expected. It must be inside the RDK project as it will be mounted on the docker container. The cli will create and manage it when using a non-manual strategy. Defaults to \`./rdk\` if not provided.\n`,
       alias: 'd',
       typeLabel: '<path>',
       group: 'vendoring',
     },
     {
       name: 'strategy',
-      description: `libdragon Vendoring strategy. Defaults to \`submodule\`, which safely creates a git repository at project root and a submodule at \`--directory\` to automatically update the vendored libdragon files.
+      description: `RDK Vendoring strategy. Defaults to \`submodule\`, which safely creates a git repository at project root and a submodule at \`--directory\` to automatically update the vendored RDK files.
 
         With \`subtree\`, the cli will create a subtree at \`--directory\` instead. Keep in mind that git user name and email must be set up for this to work. Do not use if you are not using git yourself.
 
-        To disable auto-vendoring, init with \`manual\`. With \`manual\`, libdragon files are expected at the location provided by \`--directory\` flag and the user is responsible for vendoring and updating them. This will allow using any other manual vendoring method.
+        To disable auto-vendoring, init with \`manual\`. With \`manual\`, RDK files are expected at the location provided by \`--directory\` flag and the user is responsible for vendoring and updating them. This will allow using any other manual vendoring method.
 
         You can always switch strategy by re-running \`init\` with \`--strategy\`, though you will be responsible for handling the old vendored files as they will be kept as is.
 
@@ -67,7 +67,7 @@ const printUsage = async (info) => {
   const sections = [
     {
       header: chalk.green('Usage:'),
-      content: `libdragon [flags] <action>
+      content: `rdk [flags] <action>
 
       Joining flags not supported, provide them separately like \`-v -i\` `,
     },

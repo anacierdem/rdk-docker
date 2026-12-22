@@ -1,4 +1,4 @@
-[submodule "libdragon"]
-	path = libdragon
-	url = https://github.com/DragonMinded/libdragon
-	branch = trunk
+[submodule "rdk"]
+	path = rdk
+	url = https://github.com/n64brew/realitydevkit
+	branch = main

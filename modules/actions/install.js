@@ -5,16 +5,16 @@ const { start } = require('./start');
  * Updates the image if flag is provided and install vendors onto the container.
  * We should probably remove the image installation responsibility from this
  * action but it might be a breaking change.
- * @param {import('../project-info').LibdragonInfo} libdragonInfo
+ * @param {import('../project-info').RDKInfo} rdkInfo
  */
-const install = async (libdragonInfo) => {
-  let updatedInfo = libdragonInfo;
+const install = async (rdkInfo) => {
+  let updatedInfo = rdkInfo;
 
   if (!process.env.DOCKER_CONTAINER) {
     // Make sure existing one is running
     updatedInfo = {
       ...updatedInfo,
-      containerId: await start(libdragonInfo),
+      containerId: await start(rdkInfo),
     };
   }
 
@@ -30,9 +30,9 @@ module.exports = /** @type {const} */ ({
   forwardsRestParams: false,
   usage: {
     name: 'install',
-    summary: 'Vendor libdragon as is.',
-    description: `Attempts to build and install everything libdragon related into the container. This includes all the tools and third parties used by libdragon except for the toolchain. If you have made changes to libdragon, you can execute this action to build everything based on your changes. Requires you to have an intact vendoring target (also see the \`--directory\` flag). If you are not working on libdragon itself, you can just use the \`update\` action instead.
+    summary: 'Vendor RDK as is.',
+    description: `Attempts to build and install everything RDK related into the container. This includes all the tools and third parties used by RDK except for the toolchain. If you have made changes to RDK, you can execute this action to build everything based on your changes. Requires you to have an intact vendoring target (also see the \`--directory\` flag). If you are not working on RDK itself, you can just use the \`update\` action instead.
 
-    Must be run in an initialized libdragon project. This can be useful to recover from a half-baked container.`,
+    Must be run in an initialized RDK project. This can be useful to recover from a half-baked container.`,
   },
 });

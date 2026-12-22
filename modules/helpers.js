@@ -6,7 +6,7 @@ const { spawn } = require('child_process');
 const { globals } = require('./globals');
 const {
   NO_PROJECT_ACTIONS,
-  LIBDRAGON_BRANCH,
+  RDK_BRANCH,
   DOCKER_HUB_IMAGE,
 } = require('./constants');
 
@@ -273,13 +273,13 @@ function spawnProcess(
 
 /**
  * @typedef {{
- * (libdragonInfo: import('./project-info').LibdragonInfo, dockerParams: string[], cmdWithParams: string[], options?: SpawnOptions): Promise<string>;
- * (libdragonInfo: import('./project-info').LibdragonInfo, cmdWithParams: string[], options?: SpawnOptions, unused?: unknown): Promise<string>;
+ * (rdkInfo: import('./project-info').RDKInfo, dockerParams: string[], cmdWithParams: string[], options?: SpawnOptions): Promise<string>;
+ * (rdkInfo: import('./project-info').RDKInfo, cmdWithParams: string[], options?: SpawnOptions, unused?: unknown): Promise<string>;
  * }} DockerExec
  */
 const dockerExec = /** @type {DockerExec} */ (
   function (
-    libdragonInfo,
+    rdkInfo,
     dockerParams,
     cmdWithParams,
     /** @type {SpawnOptions | undefined} */
@@ -320,7 +320,7 @@ const dockerExec = /** @type {DockerExec} */ (
     }
 
     assert(
-      !!libdragonInfo.containerId,
+      !!rdkInfo.containerId,
       new Error('Trying to invoke dockerExec without a containerId.')
     );
 
@@ -339,7 +339,7 @@ const dockerExec = /** @type {DockerExec} */ (
       additionalParams.push('-t');
     }
 
-    // Always enable stdin, also see; https://github.com/anacierdem/libdragon-docker/issues/45
+    // Always enable stdin, also see; https://github.com/anacierdem/rdk-docker/issues/45
     // Currently we run all exec commands in stdin mode even if the actual process
     // does not need any input. This will eat any user input by default.
     additionalParams.push('-i');
@@ -350,7 +350,7 @@ const dockerExec = /** @type {DockerExec} */ (
         'exec',
         ...finalDockerParams,
         ...additionalParams,
-        libdragonInfo.containerId,
+        rdkInfo.containerId,
         ...finalCmdWithParams,
       ],
       options
@@ -430,9 +430,7 @@ function isProjectAction(info) {
  */
 function getImageName(branchName) {
   return (
-    DOCKER_HUB_IMAGE +
-    ':' +
-    (branchName === LIBDRAGON_BRANCH ? 'latest' : branchName)
+    DOCKER_HUB_IMAGE + ':' + (branchName === RDK_BRANCH ? 'latest' : branchName)
   );
 }
 

@@ -1,11 +1,11 @@
 module.exports = /** @type {const} */ ({
-  DOCKER_HUB_IMAGE: 'ghcr.io/dragonminded/libdragon',
-  LIBDRAGON_GIT: 'https://github.com/DragonMinded/libdragon',
-  LIBDRAGON_BRANCH: 'trunk',
-  LIBDRAGON_SUBMODULE: 'libdragon',
-  CONTAINER_TARGET_PATH: '/libdragon',
-  LIBDRAGON_PROJECT_MANIFEST: '.libdragon',
-  CACHED_CONTAINER_FILE: 'libdragon-docker-container',
+  DOCKER_HUB_IMAGE: 'ghcr.io/n64brew/realitydevkit',
+  RDK_GIT: 'https://github.com/n64brew/realitydevkit.git',
+  RDK_BRANCH: 'main',
+  RDK_SUBMODULE: 'rdk',
+  CONTAINER_TARGET_PATH: '/rdk',
+  RDK_PROJECT_MANIFEST: '.rdk',
+  CACHED_CONTAINER_FILE: 'rdk-docker-container',
   CONFIG_FILE: 'config.json',
   DEFAULT_STRATEGY: 'submodule',
 

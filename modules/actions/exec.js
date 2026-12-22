@@ -17,25 +17,25 @@ const { dockerHostUserParams } = require('../docker-utils');
 const { installDependencies } = require('../utils');
 
 /**
- * @param {import('../project-info').LibdragonInfo} libdragonInfo
+ * @param {import('../project-info').RDKInfo} rdkInfo
  */
-function dockerRelativeWorkdir(libdragonInfo) {
+function dockerRelativeWorkdir(rdkInfo) {
   return (
     CONTAINER_TARGET_PATH +
     '/' +
-    toPosixPath(path.relative(libdragonInfo.root, process.cwd()))
+    toPosixPath(path.relative(rdkInfo.root, process.cwd()))
   );
 }
 
 /**
- * @param {import('../project-info').LibdragonInfo} libdragonInfo
+ * @param {import('../project-info').RDKInfo} rdkInfo
  */
-function dockerRelativeWorkdirParams(libdragonInfo) {
-  return ['--workdir', dockerRelativeWorkdir(libdragonInfo)];
+function dockerRelativeWorkdirParams(rdkInfo) {
+  return ['--workdir', dockerRelativeWorkdir(rdkInfo)];
 }
 
 /**
- * @param {import('../project-info').LibdragonInfo} info
+ * @param {import('../project-info').RDKInfo} info
  */
 const exec = async (info) => {
   const parameters = info.options.EXTRA_PARAMS.slice(1);
@@ -85,21 +85,21 @@ const exec = async (info) => {
 
   /**
    *
-   * @param {import('../project-info').LibdragonInfo} libdragonInfo
+   * @param {import('../project-info').RDKInfo} rdkInfo
    * @param {import('../helpers').SpawnOptions} opts
    * @returns
    */
-  const tryCmd = (libdragonInfo, opts = {}) => {
+  const tryCmd = (rdkInfo, opts = {}) => {
     const enableTTY = Boolean(process.stdout.isTTY && process.stdin.isTTY);
     return (
-      libdragonInfo.containerId &&
+      rdkInfo.containerId &&
       dockerExec(
-        libdragonInfo,
+        rdkInfo,
         [
-          ...dockerRelativeWorkdirParams(libdragonInfo),
-          ...dockerHostUserParams(libdragonInfo),
+          ...dockerRelativeWorkdirParams(rdkInfo),
+          ...dockerHostUserParams(rdkInfo),
         ],
-        [libdragonInfo.options.EXTRA_PARAMS[0], ...paramsWithConvertedPaths],
+        [rdkInfo.options.EXTRA_PARAMS[0], ...paramsWithConvertedPaths],
         {
           userCommand: true,
           // Inherit stdin/out in tandem if we are going to disable TTY o/w the input
@@ -133,7 +133,7 @@ const exec = async (info) => {
 
       // Re-install vendors on new container if one was created upon start
       // Ideally we would want the consumer to handle dependencies and rebuild
-      // libdragon if necessary. Currently this saves the day with a little bit
+      // RDK if necessary. Currently this saves the day with a little bit
       // extra waiting when the container is deleted.
       if (info.containerId !== newId) {
         await installDependencies(newInfo);
@@ -198,8 +198,8 @@ module.exports = /** @type {const} */ ({
 
     This action will first try to execute the command in the container and if the container is not accessible, it will attempt a complete \`start\` cycle.
 
-    This will properly passthrough your TTY if you have one. So by running \`libdragon exec bash\` you can start an interactive bash session with full TTY support.
+    This will properly passthrough your TTY if you have one. So by running \`rdk exec bash\` you can start an interactive bash session with full TTY support.
     
-    Must be run in an initialized libdragon project.`,
+    Must be run in an initialized RDK project.`,
   },
 });

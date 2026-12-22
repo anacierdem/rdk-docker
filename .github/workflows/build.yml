@@ -51,8 +51,8 @@ jobs:
 
       - name: Tests
         run: |
-          git config --global user.name "libdragon-cli"
-          git config --global user.email "cli@libdragon.dev"
+          git config --global user.name "rdk-cli"
+          git config --global user.email "cli@n64brew.github.io"
           npm run test
 
   buildExecutables:
@@ -87,4 +87,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: executable-${{ matrix.runs-on }}
-          path: build/libdragon*
+          path: build/rdk*

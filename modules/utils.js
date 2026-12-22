@@ -17,28 +17,28 @@ const {
 const { dockerHostUserParams } = require('./docker-utils');
 
 /**
- * @param {import('./project-info').LibdragonInfo} libdragonInfo
+ * @param {import('./project-info').RDKInfo} rdkInfo
  */
-const installDependencies = async (libdragonInfo) => {
+const installDependencies = async (rdkInfo) => {
   const buildScriptPath = path.join(
-    libdragonInfo.root,
-    toNativePath(libdragonInfo.vendorDirectory),
+    rdkInfo.root,
+    toNativePath(rdkInfo.vendorDirectory),
     'build.sh'
   );
   if (!(await fileExists(buildScriptPath))) {
     throw new ValidationError(
-      `build.sh not found. Make sure you have a vendored libdragon copy at ${libdragonInfo.vendorDirectory}`
+      `build.sh not found. Make sure you have a vendored RDK copy at ${rdkInfo.vendorDirectory}`
     );
   }
 
-  log('Installing libdragon to the container...');
+  log('Installing RDK to the container...');
 
   await dockerExec(
-    libdragonInfo,
+    rdkInfo,
     [
       '--workdir',
-      CONTAINER_TARGET_PATH + '/' + libdragonInfo.vendorDirectory,
-      ...dockerHostUserParams(libdragonInfo),
+      CONTAINER_TARGET_PATH + '/' + rdkInfo.vendorDirectory,
+      ...dockerHostUserParams(rdkInfo),
     ],
     ['/bin/bash', './build.sh']
   );
@@ -47,10 +47,10 @@ const installDependencies = async (libdragonInfo) => {
 /**
  * Downloads the given docker image. Returns false if the local image is the
  * same, true otherwise.
- * @param {import('./project-info').LibdragonInfo} libdragonInfo
+ * @param {import('./project-info').RDKInfo} rdkInfo
  * @param {string} newImageName
  */
-const updateImage = async (libdragonInfo, newImageName) => {
+const updateImage = async (rdkInfo, newImageName) => {
   assert(
     !process.env.DOCKER_CONTAINER,
     new Error('[updateImage] should not be called in a container')
@@ -73,7 +73,7 @@ const updateImage = async (libdragonInfo, newImageName) => {
   // Even if they are not the same tag, it is possible to have a different
   // image but we already attempt a download in any case. It would just take
   // less time as we already have the layers.
-  if (libdragonInfo.imageName === newImageName) {
+  if (rdkInfo.imageName === newImageName) {
     const existingDigest = await getDigest();
     await download();
     const newDigest = await getDigest();
@@ -91,25 +91,25 @@ const updateImage = async (libdragonInfo, newImageName) => {
 };
 
 /**
- * @param {import('./project-info').LibdragonInfo} libdragonInfo
+ * @param {import('./project-info').RDKInfo} rdkInfo
  */
-const destroyContainer = async (libdragonInfo) => {
+const destroyContainer = async (rdkInfo) => {
   assert(
     !process.env.DOCKER_CONTAINER,
     new Error('[destroyContainer] should not be called in a container')
   );
 
-  if (libdragonInfo.containerId) {
+  if (rdkInfo.containerId) {
     await spawnProcess('docker', [
       'container',
       'rm',
-      libdragonInfo.containerId,
+      rdkInfo.containerId,
       '--force',
     ]);
   }
 
   await checkContainerAndClean({
-    ...libdragonInfo,
+    ...rdkInfo,
     containerId: undefined, // We just destroyed it
   });
 };
@@ -120,20 +120,20 @@ const destroyContainer = async (libdragonInfo) => {
 
 /**
  *
- * @param {import('./project-info').LibdragonInfo} libdragonInfo
+ * @param {import('./project-info').RDKInfo} rdkInfo
  * @param {string[]} params
  * @param {import('./helpers').SpawnOptions} options
  */
-async function runGit(libdragonInfo, params, options = {}) {
+async function runGit(rdkInfo, params, options = {}) {
   assert(
-    libdragonInfo.vendorStrategy !== 'manual',
+    rdkInfo.vendorStrategy !== 'manual',
     new Error('Should never run git if vendoring strategy is manual.')
   );
   const isWin = /^win/.test(process.platform);
 
   return await spawnProcess(
     'git',
-    ['-C', libdragonInfo.root, ...params],
+    ['-C', rdkInfo.root, ...params],
     // Windows git is breaking the TTY somehow - disable TTY for now
     // We are not able to display progress for the initial clone b/c of this
     // Enable progress otherwise.
@@ -144,9 +144,9 @@ async function runGit(libdragonInfo, params, options = {}) {
 }
 
 /**
- * @param {import('./project-info').LibdragonInfo} libdragonInfo
+ * @param {import('./project-info').RDKInfo} rdkInfo
  */
-async function checkContainerAndClean(libdragonInfo) {
+async function checkContainerAndClean(rdkInfo) {
   assert(
     !process.env.DOCKER_CONTAINER,
     new Error(
@@ -155,20 +155,20 @@ async function checkContainerAndClean(libdragonInfo) {
   );
 
   const id =
-    libdragonInfo.containerId &&
+    rdkInfo.containerId &&
     (
       await spawnProcess('docker', [
         'container',
         'ls',
         '-qa',
-        '-f id=' + libdragonInfo.containerId,
+        '-f id=' + rdkInfo.containerId,
       ])
     ).trim();
 
   // Container does not exist, clean the id up
   if (!id) {
     const containerIdFile = path.join(
-      libdragonInfo.root,
+      rdkInfo.root,
       '.git',
       CACHED_CONTAINER_FILE
     );
@@ -176,7 +176,7 @@ async function checkContainerAndClean(libdragonInfo) {
       await fs.rm(containerIdFile);
     }
   }
-  return id ? libdragonInfo.containerId : undefined;
+  return id ? rdkInfo.containerId : undefined;
 }
 
 /**
@@ -202,16 +202,16 @@ async function checkContainerRunning(containerId) {
 }
 
 /**
- * @param {import('./project-info').LibdragonInfo & {containerId: string}} libdragonInfo
+ * @param {import('./project-info').RDKInfo & {containerId: string}} rdkInfo
  */
-async function initGitAndCacheContainerId(libdragonInfo) {
-  if (!libdragonInfo.containerId) {
+async function initGitAndCacheContainerId(rdkInfo) {
+  if (!rdkInfo.containerId) {
     return;
   }
 
   // If there is managed vendoring, make sure we have a git repo.
-  if (libdragonInfo.vendorStrategy !== 'manual') {
-    await ensureGit(libdragonInfo);
+  if (rdkInfo.vendorStrategy !== 'manual') {
+    await ensureGit(rdkInfo);
   }
 
   const rootGitFolder = (
@@ -226,11 +226,11 @@ async function initGitAndCacheContainerId(libdragonInfo) {
 
   // Fallback to the potential git root on the project root if there is no parent
   // git project.
-  const gitFolder = path.join(rootGitFolder || libdragonInfo.root, '.git');
+  const gitFolder = path.join(rootGitFolder || rdkInfo.root, '.git');
   if (await dirExists(gitFolder)) {
     await fs.writeFile(
       path.join(gitFolder, CACHED_CONTAINER_FILE),
-      libdragonInfo.containerId
+      rdkInfo.containerId
     );
   }
 }
@@ -238,7 +238,7 @@ async function initGitAndCacheContainerId(libdragonInfo) {
 /**
  * Makes sure there is a parent git repository. If not, it will create one at
  * project root.
- * @param {import('./project-info').LibdragonInfo} info
+ * @param {import('./project-info').RDKInfo} info
  */
 async function ensureGit(info) {
   const gitRoot = (

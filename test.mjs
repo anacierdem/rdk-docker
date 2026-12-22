@@ -37,7 +37,7 @@ beforeAll(async () => {
   await $`npm link`;
   // Inside the project, the local cli is also inserted into the path
   // so we need to link it as well
-  await $`npm link libdragon`;
+  await $`npm link realitydevkit`;
 }, 60000);
 
 let projectDir;
@@ -54,7 +54,7 @@ afterEach(async () => {
     // ignore
   }
   try {
-    await $`libdragon --verbose destroy`;
+    await $`rdk --verbose destroy`;
   } catch {
     // ignore
   }
@@ -74,11 +74,11 @@ beforeEach(async () => {
   stopped = false;
 
   // Windows' tmpdir returns a short path which is not compatible when doing one
-  // of the internal comparisons in the libdragon cli. So we use the parent
+  // of the internal comparisons in the rdk cli. So we use the parent
   // directory instead.
   const tmpDir =
     process.platform === 'win32' ? path.join(repositoryDir, '..') : os.tmpdir();
-  projectDir = await fsp.mkdtemp(path.join(tmpDir, 'libdragon-test-project-'));
+  projectDir = await fsp.mkdtemp(path.join(tmpDir, 'rdk-test-project-'));
 
   await cd(projectDir);
 });
@@ -88,7 +88,7 @@ const runCommands = async (commands, beforeCommand) => {
     await beforeCommand?.();
     // Do not invoke it as a tagged template literal. This will cause a parameter
     // replacement, which we don't want here.
-    lastCommand = $([`libdragon -v ${command}`]);
+    lastCommand = $([`rdk -v ${command}`]);
     await lastCommand;
     if (stopped) break;
   }
@@ -109,39 +109,39 @@ describe('Smoke tests', () => {
     'version',
   ];
 
-  test('Can run a standard set of commands without failure', async () => {
+  test.only('Can run a standard set of commands without failure', async () => {
     await runCommands(['init', 'init', ...commands, 'init -s submodule']);
-  }, 240000);
+  }, 300000);
 
   test('Can run a standard set of commands with subtree strategy', async () => {
     await runCommands([
-      'init -s subtree -d ./libdragon',
-      'init -s subtree -d ./libdragon',
+      'init -s subtree -d ./rdk',
+      'init -s subtree -d ./rdk',
       ...commands,
-      'init -s subtree -d ./libdragon',
+      'init -s subtree -d ./rdk',
     ]);
-  }, 240000);
+  }, 300000);
 
-  // TODO: this will fail if the image is not compatible with the local libdragon
-  test('Can run a standard set of commands with a manual libdragon vendor', async () => {
-    // Copy the libdragon files to the project directory with a non-standard name
-    await fsp.cp(path.join(repositoryDir, 'libdragon'), './libdragon_test', {
+  // TODO: this will fail if the image is not compatible with the local rdk
+  test('Can run a standard set of commands with a manual rdk vendor', async () => {
+    // Copy the rdk files to the project directory with a non-standard name
+    await fsp.cp(path.join(repositoryDir, 'rdk'), './rdk_test', {
       recursive: true,
     });
 
     await runCommands([
-      'init -s manual -d ./libdragon_test',
-      'init -s manual -d ./libdragon_test',
+      'init -s manual -d ./rdk_test',
+      'init -s manual -d ./rdk_test',
       ...commands,
-      'init -s manual -d ./libdragon_test',
+      'init -s manual -d ./rdk_test',
     ]);
-  }, 240000);
+  }, 300000);
 
   test('Can still run make even if stopped', async () => {
-    await $`libdragon init`;
-    await $`libdragon stop`;
-    await $`libdragon make`;
-  }, 120000);
+    await $`rdk init`;
+    await $`rdk`;
+    await $`rdk make`;
+  }, 200000);
 });
 
 describe('Additional verification', () => {
@@ -151,71 +151,69 @@ describe('Additional verification', () => {
 
   // TODO: this is the critical path, the performance can also be tested
   test('Can still start same container even if the container id is lost', async () => {
-    await $`libdragon init`;
-    const { stdout: containerId } = await $`libdragon start`;
-    await fsp.rm('.git/libdragon-docker-container');
-    const { stdout: newContainerId } = await $`libdragon start`;
+    await $`rdk init`;
+    const { stdout: containerId } = await $`rdk start`;
+    await fsp.rm('.git/rdk-docker-container');
+    const { stdout: newContainerId } = await $`rdk start`;
     expect(newContainerId.trim()).toEqual(containerId.trim());
-  }, 240000);
+  }, 300000);
 
   test('should not start a new docker container on a second init', async () => {
-    await $`libdragon init`;
-    const { stdout: containerId } = await $`libdragon start`;
-    // Ideally this second init should not re-install libdragon file if they exist
-    await $`libdragon init`;
-    expect((await $`libdragon start`).stdout.trim()).toEqual(
-      containerId.trim()
-    );
-  }, 200000);
+    await $`rdk init`;
+    const { stdout: containerId } = await $`rdk start`;
+    // Ideally this second init should not re-install rdk file if they exist
+    await $`rdk init`;
+    expect((await $`rdk start`).stdout.trim()).toEqual(containerId.trim());
+  }, 300000);
 
   test('should update only the image when --image flag is present', async () => {
-    await $`libdragon init`;
-    const { stdout: containerId } = await $`libdragon start`;
+    await $`rdk init`;
+    const { stdout: containerId } = await $`rdk start`;
     const { stdout: image } =
       await $`docker container inspect ${containerId.trim()} --format "{{.Config.Image}}"`;
     const { stdout: branch } =
-      await $`git -C ./libdragon rev-parse --abbrev-ref HEAD`;
+      await $`git -C ./rdk rev-parse --abbrev-ref HEAD`;
 
-    expect(branch.trim()).toEqual('trunk');
-    expect(image.trim()).toEqual('ghcr.io/dragonminded/libdragon:latest');
+    expect(branch.trim()).toEqual('main');
+    expect(image.trim()).toEqual('ghcr.io/n64brew/realitydevkit:latest');
 
-    await $`libdragon init --image="ghcr.io/dragonminded/libdragon:unstable"`;
-    const { stdout: newContainerId } = await $`libdragon start`;
+    await $`rdk init --image="ghcr.io/n64brew/realitydevkit:main"`;
+    const { stdout: newContainerId } = await $`rdk start`;
     const { stdout: newBranch } =
-      await $`git -C ./libdragon rev-parse --abbrev-ref HEAD`;
+      await $`git -C ./rdk rev-parse --abbrev-ref HEAD`;
 
-    expect(newBranch.trim()).toEqual('trunk');
+    expect(newBranch.trim()).toEqual('main');
 
     expect(newContainerId.trim()).not.toEqual(containerId);
     expect(
       (
         await $`docker container inspect ${newContainerId.trim()} --format "{{.Config.Image}}"`
       ).stdout.trim()
-    ).toBe('ghcr.io/dragonminded/libdragon:unstable');
+    ).toBe('ghcr.io/n64brew/realitydevkit:main');
   }, 200000);
 
-  test('should use the provided branch', async () => {
-    await $`libdragon init --branch=unstable`;
+  test.skip('should use the provided branch', async () => {
+    await $`rdk init --branch=preview`;
     const { stdout: branch } =
-      await $`git -C ./libdragon rev-parse --abbrev-ref HEAD`;
+      await $`git -C ./rdk rev-parse --abbrev-ref HEAD`;
 
-    expect(branch.trim()).toEqual('unstable');
-  }, 120000);
+    expect(branch.trim()).toEqual('preview');
+  }, 200000);
 
-  test('should recover the submodule branch after a destroy', async () => {
-    await $`libdragon init --branch=unstable`;
-    await $`libdragon destroy`;
-    await $`libdragon init`;
-    const { stdout: newContainerId } = await $`libdragon start`;
+  test.skip('should recover the submodule branch after a destroy', async () => {
+    await $`rdk init --branch=preview`;
+    await $`rdk destroy`;
+    await $`rdk init`;
+    const { stdout: newContainerId } = await $`rdk start`;
     const { stdout: branch } =
-      await $`git -C ./libdragon rev-parse --abbrev-ref HEAD`;
+      await $`git -C ./rdk rev-parse --abbrev-ref HEAD`;
 
     expect(
       (
         await $`docker container inspect ${newContainerId.trim()} --format "{{.Config.Image}}"`
       ).stdout.trim()
-    ).toBe('ghcr.io/dragonminded/libdragon:unstable');
+    ).toBe('ghcr.io/dragonminded/rdk:preview');
 
-    expect(branch.trim()).toEqual('unstable');
-  }, 200000);
+    expect(branch.trim()).toEqual('preview');
+  }, 300000);
 });

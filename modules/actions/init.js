@@ -16,9 +16,9 @@ const {
 } = require('../utils');
 
 const {
-  LIBDRAGON_PROJECT_MANIFEST,
-  LIBDRAGON_SUBMODULE,
-  LIBDRAGON_GIT,
+  RDK_PROJECT_MANIFEST,
+  RDK_SUBMODULE,
+  RDK_GIT,
 } = require('../constants');
 const {
   log,
@@ -46,7 +46,7 @@ const makefile = sea.isSea()
     );
 
 /**
- * @param {import('../project-info').LibdragonInfo} info
+ * @param {import('../project-info').RDKInfo} info
  * @returns {Promise<"submodule" | "subtree" | undefined>}
  */
 const autoDetect = async (info) => {
@@ -97,7 +97,7 @@ const autoDetect = async (info) => {
 };
 
 /**
- * @param {import('../project-info').LibdragonInfo} info
+ * @param {import('../project-info').RDKInfo} info
  */
 const autoVendor = async (info) => {
   // Update the strategy information for the project if the flag is provided
@@ -162,10 +162,10 @@ const autoVendor = async (info) => {
         'add',
         '--force',
         '--name',
-        LIBDRAGON_SUBMODULE,
+        RDK_SUBMODULE,
         '--branch',
         info.activeBranchName,
-        LIBDRAGON_GIT,
+        RDK_GIT,
         info.vendorDirectory,
       ]);
     } catch (e) {
@@ -207,7 +207,7 @@ const autoVendor = async (info) => {
       'add',
       '--prefix',
       path.relative(info.root, info.vendorDirectory),
-      LIBDRAGON_GIT,
+      RDK_GIT,
       info.activeBranchName,
       '--squash',
     ]);
@@ -218,7 +218,7 @@ const autoVendor = async (info) => {
 };
 
 /**
- * @param {import('../project-info').LibdragonInfo} info
+ * @param {import('../project-info').RDKInfo} info
  */
 async function copyFiles(info) {
   // TODO: make use of VFS, this is far from ideal
@@ -259,15 +259,15 @@ async function copyFiles(info) {
 }
 
 /**
- * Initialize a new libdragon project in current working directory
+ * Initialize a new RDK project in current working directory
  * Also downloads the image
- * @param {import('../project-info').LibdragonInfo} info
+ * @param {import('../project-info').RDKInfo} info
  */
 async function init(info) {
-  log(`Initializing a libdragon project at ${info.root}`);
+  log(`Initializing a RDK project at ${info.root}`);
 
   // Validate manifest
-  const manifestPath = path.join(info.root, LIBDRAGON_PROJECT_MANIFEST);
+  const manifestPath = path.join(info.root, RDK_PROJECT_MANIFEST);
   const manifestStats = await fs.stat(manifestPath).catch((e) => {
     if (e.code !== 'ENOENT') throw e;
     return /** @type {const} */ (false);
@@ -275,7 +275,7 @@ async function init(info) {
 
   if (manifestStats && !manifestStats.isDirectory()) {
     throw new ValidationError(
-      'There is already a `.libdragon` file and it is not a directory.'
+      'There is already a `.rdk` file and it is not a directory.'
     );
   }
 
@@ -283,8 +283,8 @@ async function init(info) {
     log(
       `${path.join(
         info.root,
-        LIBDRAGON_PROJECT_MANIFEST
-      )} exists. This is already a libdragon project, starting it...`
+        RDK_PROJECT_MANIFEST
+      )} exists. This is already a RDK project, starting it...`
     );
     if (!process.env.DOCKER_CONTAINER) {
       if (info.options.DOCKER_IMAGE) {
@@ -343,7 +343,7 @@ async function init(info) {
       ...info,
       activeBranchName,
       // We don't have a config yet, this is a fresh project, override with the
-      // image flag if provided.  Also see https://github.com/anacierdem/libdragon-docker/issues/66
+      // image flag if provided.  Also see https://github.com/anacierdem/rdk-docker/issues/66
       // Next, if `--branch` flag is provided use that or the one recovered from
       // the submodule.
       imageName:
@@ -369,7 +369,7 @@ async function init(info) {
 
   await Promise.all([installDependencies(info), copyFiles(info)]);
 
-  log(chalk.green(`libdragon ready at \`${info.root}\`.`));
+  log(chalk.green(`RDK ready at \`${info.root}\`.`));
   return info;
 }
 
@@ -379,21 +379,21 @@ module.exports = /** @type {const} */ ({
   forwardsRestParams: false,
   usage: {
     name: 'init',
-    summary: 'Create a libdragon project in the current directory.',
-    description: `Creates a libdragon project in the current directory. Every libdragon project will have its own docker container instance. If you are in a git repository or an NPM project, libdragon will be initialized at their root also marking there with a \`.libdragon\` folder. When running in a submodule, initializion will take place at that level rather than the superproject. Do not remove the \`.libdragon\` folder and commit its contents if you are using source control, as it keeps persistent libdragon project information.
+    summary: 'Create a RDK project in the current directory.',
+    description: `Creates a RDK project in the current directory. Every RDK project will have its own docker container instance. If you are in a git repository or an NPM project, RDK will be initialized at their root also marking there with a \`.rdk\` folder. When running in a submodule, initializion will take place at that level rather than the superproject. Do not remove the \`.rdk\` folder and commit its contents if you are using source control, as it keeps persistent RDK project information.
 
-    By default, a git repository and a submodule at \`./libdragon\` will be created to automatically update the vendored libdragon files on subsequent \`update\`s. If you intend to opt-out from this feature, see the \`--strategy manual\` flag to provide your self-managed libdragon copy. The default behaviour is intended for users who primarily want to consume libdragon as is.
+    By default, a git repository and a submodule at \`./rdk\` will be created to automatically update the vendored RDK files on subsequent \`update\`s. If you intend to opt-out from this feature, see the \`--strategy manual\` flag to provide your self-managed RDK copy. The default behaviour is intended for users who primarily want to consume RDK as is.
 
-    If this is the first time you are creating a libdragon project at that location, this action will also create skeleton project files to kickstart things with the given image, if provided. For subsequent runs without any parameter, it will act like \`start\` thus can be used to revive an existing project without modifying it.
+    If this is the first time you are creating a RDK project at that location, this action will also create skeleton project files to kickstart things with the given image, if provided. For subsequent runs without any parameter, it will act like \`start\` thus can be used to revive an existing project without modifying it.
 
-    If you have an existing project with an already vendored submodule or subtree libdragon copy, \`init\` will automatically detect it at the provided \`--directory\`.`,
+    If you have an existing project with an already vendored submodule or subtree RDK copy, \`init\` will automatically detect it at the provided \`--directory\`.`,
     group: ['docker', 'vendoring', '_none'],
 
     optionList: [
       {
         name: 'branch',
         description:
-          'Provide a different branch to initialize libdragon. It will also change the toolchain docker image to be based on the given branch but `--image` will have precedence. Defaults to `trunk` & `latest` image.',
+          'Provide a different branch to initialize RDK. It will also change the toolchain docker image to be based on the given branch but `--image` will have precedence. Defaults to `trunk` & `latest` image.',
         alias: 'b',
         typeLabel: '<branch>',
       },

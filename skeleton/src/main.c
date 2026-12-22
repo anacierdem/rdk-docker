@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#include <libdragon.h>
+#include <rdk.h>
 
 int main(void)
 {

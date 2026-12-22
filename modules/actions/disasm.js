@@ -49,7 +49,7 @@ const findElf = async (stop, start = '.') => {
 };
 
 /**
- * @param {import('../project-info').LibdragonInfo} info
+ * @param {import('../project-info').RDKInfo} info
  */
 const disasm = async (info) => {
   let elfPath;
@@ -108,11 +108,11 @@ module.exports = /** @type {const} */ ({
 
     If a symbol name is provided after the action, it is converted to \`--disassembly=<symbol>\` and intermixed source* (\`-S\`) is automatically applied. This allows disassembling a single symbol by running;
 
-    \`libdragon disasm main\`
+    \`rdk disasm main\`
 
     Again, any following flags are forwarded down. If run without extra symbol/flags, disassembles whole ELF with \`-S\` by default.
 
-    Must be run in an initialized libdragon project.
+    Must be run in an initialized RDK project.
 
     * Note that to be able to see the source, the code must be built with \`D=1\``,
 
@@ -120,7 +120,7 @@ module.exports = /** @type {const} */ ({
       {
         name: 'file',
         description:
-          'Provide a specific ELF file relative to current working directory and inside the libdragon project.',
+          'Provide a specific ELF file relative to current working directory and inside the RDK project.',
         alias: 'f',
         typeLabel: ' ',
       },

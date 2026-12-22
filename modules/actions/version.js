@@ -10,7 +10,7 @@ const printVersion = async () => {
     const { version } = require('../../package.json');
     globalThis.VERSION = version;
   }
-  print(`libdragon-cli v${globalThis.VERSION} ${sea.isSea() ? '(sea)' : ''}`);
+  print(`rdk-cli v${globalThis.VERSION} ${sea.isSea() ? '(sea)' : ''}`);
 };
 
 module.exports = /** @type {const} */ ({

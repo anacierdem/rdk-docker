@@ -18,11 +18,11 @@ if (process.platform === 'win32') {
   $.postfix = '; exit $LastExitCode';
 }
 
-const { stdout: versionString } = await $`./build/libdragon.exe version`;
+const { stdout: versionString } = await $`./build/rdk.exe version`;
 
-if (versionString.trim() !== `libdragon-cli v${process.argv[2]} (sea)`) {
+if (versionString.trim() !== `rdk-cli v${process.argv[2]} (sea)`) {
   throw new Error(
-    `Version mismatch! Expected: libdragon-cli v${
+    `Version mismatch! Expected: rdk-cli v${
       process.argv[2]
     } (sea), got: ${versionString.trim()}`
   );
@@ -30,16 +30,16 @@ if (versionString.trim() !== `libdragon-cli v${process.argv[2]} (sea)`) {
 
 await fs.mkdir('./tmp').catch(() => {});
 
-await fs.rename('./build/libdragon-linux', './tmp/libdragon');
-await $`tar -C ./tmp -cvzf libdragon-linux-x86_64.tar.gz libdragon`;
-await fs.rm('./tmp/libdragon');
+await fs.rename('./build/rdk-linux', './tmp/rdk');
+await $`tar -C ./tmp -cvzf rdk-linux-x86_64.tar.gz rdk`;
+await fs.rm('./tmp/rdk');
 
-await fs.rename('./build/libdragon-macos', './tmp/libdragon');
-await $`tar -C ./tmp -cvzf libdragon-macos-arm64.tar.gz libdragon`;
-await fs.rm('./tmp/libdragon');
+await fs.rename('./build/rdk-macos', './tmp/rdk');
+await $`tar -C ./tmp -cvzf rdk-macos-arm64.tar.gz rdk`;
+await fs.rm('./tmp/rdk');
 
-await fs.rename('./build/libdragon.exe', './tmp/libdragon.exe');
-await $`Compress-Archive -Path ./tmp/libdragon.exe -DestinationPath libdragon-win-x86_64.zip`;
+await fs.rename('./build/rdk.exe', './tmp/rdk.exe');
+await $`Compress-Archive -Path ./tmp/rdk.exe -DestinationPath rdk-win-x86_64.zip`;
 // Do not remove the win executable, it will be used for building the installer
 
 await $`iscc setup.iss /dMyAppVersion=${process.argv[2]}`;

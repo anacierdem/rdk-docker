@@ -31,13 +31,13 @@ if (process.platform === 'win32') {
 
 // TODO: Enable useSnapshot for a faster startup in the future
 
-let executableName = 'libdragon';
+let executableName = 'rdk';
 if (process.platform === 'win32') {
-  executableName = 'libdragon.exe';
+  executableName = 'rdk.exe';
 } else if (process.platform === 'darwin') {
-  executableName = 'libdragon-macos';
+  executableName = 'rdk-macos';
 } else if (process.platform === 'linux') {
-  executableName = 'libdragon-linux';
+  executableName = 'rdk-linux';
 }
 
 const executablePath = path.join('build', executableName);
@@ -85,6 +85,6 @@ if (install) {
   } else {
     // eslint-disable-next-line no-console
     console.error('Installing to host...');
-    await $`cp ${executablePath} /host_home/.local/bin/libdragon`;
+    await $`cp ${executablePath} /host_home/.local/bin/rdk`;
   }
 }

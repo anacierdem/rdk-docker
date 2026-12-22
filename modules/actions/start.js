@@ -18,9 +18,9 @@ const {
 
 /**
  * Create a new container
- * @param {import('../project-info').LibdragonInfo} libdragonInfo
+ * @param {import('../project-info').RDKInfo} rdkInfo
  */
-const initContainer = async (libdragonInfo) => {
+const initContainer = async (rdkInfo) => {
   assert(
     !process.env.DOCKER_CONTAINER,
     new Error('initContainer does not make sense in a container')
@@ -35,12 +35,12 @@ const initContainer = async (libdragonInfo) => {
         '-d', // Detached
         '--mount',
         'type=bind,source=' +
-          libdragonInfo.root +
+          rdkInfo.root +
           ',target=' +
           CONTAINER_TARGET_PATH, // Mount files
         '-w=' + CONTAINER_TARGET_PATH, // Set working directory
         "--add-host=host.docker.internal:host-gateway",
-        libdragonInfo.imageName,
+        rdkInfo.imageName,
         'tail',
         '-f',
         '/dev/null',
@@ -48,10 +48,10 @@ const initContainer = async (libdragonInfo) => {
     ).trim();
 
     // chown the installation folder once on init
-    const { uid, gid } = libdragonInfo.userInfo;
+    const { uid, gid } = rdkInfo.userInfo;
     await dockerExec(
       {
-        ...libdragonInfo,
+        ...rdkInfo,
         containerId: newId,
       },
       [
@@ -64,12 +64,12 @@ const initContainer = async (libdragonInfo) => {
   } catch (e) {
     // Dispose the invalid container, clean and exit
     await destroyContainer({
-      ...libdragonInfo,
+      ...rdkInfo,
       containerId: newId,
     });
     log(
       chalk.red(
-        'We were unable to initialize libdragon. Done cleanup. Check following logs for the actual error.'
+        'We were unable to initialize RDK. Done cleanup. Check following logs for the actual error.'
       )
     );
     throw e;
@@ -89,28 +89,28 @@ const initContainer = async (libdragonInfo) => {
 };
 
 /**
- * @param {import('../project-info').LibdragonInfo} libdragonInfo
+ * @param {import('../project-info').RDKInfo} rdkInfo
  */
-const start = async (libdragonInfo) => {
+const start = async (rdkInfo) => {
   assert(
     !process.env.DOCKER_CONTAINER,
     new Error('Cannot start a container when we are already in a container.')
   );
 
   const running =
-    libdragonInfo.containerId &&
-    (await checkContainerRunning(libdragonInfo.containerId));
+    rdkInfo.containerId &&
+    (await checkContainerRunning(rdkInfo.containerId));
 
   if (running) {
     log(`Container ${running} already running.`, true);
     return running;
   }
 
-  let id = await checkContainerAndClean(libdragonInfo);
+  let id = await checkContainerAndClean(rdkInfo);
 
   if (!id) {
     log(`Container does not exist, re-initializing...`, true);
-    id = await initContainer(libdragonInfo);
+    id = await initContainer(rdkInfo);
     return id;
   }
 
@@ -123,24 +123,24 @@ const start = async (libdragonInfo) => {
 module.exports = /** @type {const} */ ({
   name: 'start',
   /**
-   * @param {import('../project-info').LibdragonInfo} libdragonInfo
+   * @param {import('../project-info').RDKInfo} rdkInfo
    */
-  fn: async (libdragonInfo) => {
+  fn: async (rdkInfo) => {
     if (process.env.DOCKER_CONTAINER) {
       throw new ValidationError(`We are already in a container.`);
     }
 
-    const containerId = await start(libdragonInfo);
+    const containerId = await start(rdkInfo);
     print(containerId);
-    return { ...libdragonInfo, containerId };
+    return { ...rdkInfo, containerId };
   },
   start,
   forwardsRestParams: false,
   usage: {
     name: 'start',
     summary: 'Start the container for current project.',
-    description: `Start the container assigned to the current libdragon project. Will first attempt to start an existing container if found, followed by a new container run and installation similar to the \`install\` action. Will always print out the container id to stdout on success except when verbose is set.
+    description: `Start the container assigned to the current RDK project. Will first attempt to start an existing container if found, followed by a new container run and installation similar to the \`install\` action. Will always print out the container id to stdout on success except when verbose is set.
 
-      Must be run in an initialized libdragon project.`,
+      Must be run in an initialized RDK project.`,
   },
 });

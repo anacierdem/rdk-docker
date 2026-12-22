@@ -27,7 +27,7 @@ const { readProjectInfo, writeProjectInfo } = require('./modules/project-info');
  * @template {any} [K=any]
  * never does not break the call `info.options.CURRENT_ACTION.fn`
  * @typedef {[K] extends [UnionToIntersection<K>] ? any : unknown} NoUnion
- * @typedef {NoUnion<Exclude<Parameters<import('./modules/parameters').Actions[import('./modules/project-info').ActionsNoProject]['fn']>[0], undefined>>} EitherCLIOrLibdragonInfo
+ * @typedef {NoUnion<Exclude<Parameters<import('./modules/parameters').Actions[import('./modules/project-info').ActionsNoProject]['fn']>[0], undefined>>} EitherCLIOrRTKInfo
  */
 
 // This is overridden when building for SEA. When running from local or NPM,
@@ -39,7 +39,7 @@ parseParameters(process.argv)
   .then(readProjectInfo)
   .then((info) => {
     return info.options.CURRENT_ACTION.fn(
-      /** @type {EitherCLIOrLibdragonInfo} */ (info)
+      /** @type {EitherCLIOrRTKInfo} */ (info)
     );
     // This type make sure a similar restriction to this code block is enforced
     // without adding unnecessary javascript.

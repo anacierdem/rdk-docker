@@ -1,9 +1,9 @@
 /**
  *
- * @param {import('./project-info').LibdragonInfo} libdragonInfo
+ * @param {import('./project-info').RDKInfo} rdkInfo
  */
-function dockerHostUserParams(libdragonInfo) {
-  const { uid, gid } = libdragonInfo.userInfo;
+function dockerHostUserParams(rdkInfo) {
+  const { uid, gid } = rdkInfo.userInfo;
   return ['-u', `${uid >= 0 ? uid : ''}:${gid >= 0 ? gid : ''}`];
 }
 
